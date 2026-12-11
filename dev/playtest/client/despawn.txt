@@ -1,0 +1,52 @@
+# Despawn Warning: server-reported timers, the three blink stages, despawn, and the vanilla-server estimate.
+hud on
+cmd time set 6000
+cmd weather clear
+[>=1.21.11] cmd gamerule advance_time false
+[<1.21.11] cmd gamerule doDaylightCycle false
+cmd tp @a 0.5 -60 0.5 -90 25
+cmd execute as @e[type=item] run kill @s
+wait 20
+java mod_loaded
+java server_hello
+
+# Three diamonds 25 s (500 ticks) from despawning; PickupDelay 32767 keeps them apart and out of the player's hands.
+[<1.20.5] cmd summon item 3.5 -61 -0.5 {Item:{id:"minecraft:diamond",Count:1b},Age:5500s,PickupDelay:32767s}
+[<1.20.5] cmd summon item 3.5 -61 0.5 {Item:{id:"minecraft:diamond",Count:1b},Age:5500s,PickupDelay:32767s}
+[<1.20.5] cmd summon item 3.5 -61 1.5 {Item:{id:"minecraft:diamond",Count:1b},Age:5500s,PickupDelay:32767s}
+[>=1.20.5] cmd summon item 3.5 -61 -0.5 {Item:{id:"minecraft:diamond",count:1},Age:5500s,PickupDelay:32767s}
+[>=1.20.5] cmd summon item 3.5 -61 0.5 {Item:{id:"minecraft:diamond",count:1},Age:5500s,PickupDelay:32767s}
+[>=1.20.5] cmd summon item 3.5 -61 1.5 {Item:{id:"minecraft:diamond",count:1},Age:5500s,PickupDelay:32767s}
+wait 40
+java diamonds_left 420 480
+java blink_consistent
+shot slow_1
+wait 4
+shot slow_2
+wait 4
+shot slow_3
+
+# 7.5 s left: fastest stage.
+cmd execute as @e[type=item] run data merge entity @s {Age:5850s}
+wait 25
+java diamonds_left 100 135
+java blink_consistent
+shot fast_1
+shot fast_2
+shot fast_3
+shot fast_4
+shot fast_5
+
+# They despawn on time.
+wait 140
+java diamonds_gone
+
+# A fresh item has no warning yet; on a server without the mod the client estimates from its own count.
+[<1.20.5] cmd summon item 3.5 -61 0.5 {Item:{id:"minecraft:emerald",Count:1b},PickupDelay:32767s}
+[>=1.20.5] cmd summon item 3.5 -61 0.5 {Item:{id:"minecraft:emerald",count:1},PickupDelay:32767s}
+wait 20
+java emeralds_left -1 -1
+java forget_server
+java emeralds_left 5900 6000
+
+logged director_ran /\[playtest\] finished/
